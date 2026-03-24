@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="title" content="See, Symbolize, Act">
+  <meta name="description" content="We test whether giving VLMs explicit object coordinates improves their gameplay across Atari, VizDoom, and AI2-THOR.">
+  <meta name="keywords" content="VLM, symbolic grounding, Atari, game agents, spatial reasoning, object detection, AI2-THOR, VizDoom">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="See, Symbolize, Act: Grounding VLMs with Spatial Representations for Better Gameplay">
+  <meta property="og:description" content="We test whether giving VLMs explicit object coordinates improves their gameplay across Atari, VizDoom, and AI2-THOR.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="See, Symbolize, Act: Grounding VLMs with Spatial Representations for Better Gameplay">
+  <meta name="twitter:description" content="We test whether giving VLMs explicit object coordinates improves their gameplay across Atari, VizDoom, and AI2-THOR.">
+
+  <meta name="citation_title" content="See, Symbolize, Act: Grounding VLMs with Spatial Representations for Better Gameplay">
+  <meta name="citation_author" content="Ashish Baghel">
+  <meta name="citation_author" content="Paras Chopra">
+  <meta name="citation_publication_date" content="2026">
+
+  <title>See, Symbolize, Act</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .publication-title {
+      font-weight: 800;
+    }
+    .publication-authors {
+      margin-bottom: 0.5rem;
+    }
+    .author-block a {
+      color: #363636;
+      text-decoration: underline;
+    }
+    .author-block a:hover {
+      color: #4e79a7;
+    }
+    .lab-logo {
+      max-width: 160px;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+    }
+    .publication-links .button {
+      margin: 0.25rem;
+    }
+    .result-figure {
+      max-width: 90%;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+    }
+    .figure-caption {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 0.5rem;
+    }
+    .table-container {
+      margin-bottom: 1.5rem;
+    }
+    .bibtex-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .bibtex-header .title {
+      margin-bottom: 0;
+    }
+    .copy-bibtex-btn {
+      background: #4e79a7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .copy-bibtex-btn:hover {
+      background: #3a5f87;
+    }
+    pre {
+      background: #f5f5f5;
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <a href="https://lossfunk.com" target="_blank" class="lab-logo-link">
+              <img src="static/images/lossfunk-logo.jpg" alt="Lossfunk" class="lab-logo">
+            </a>
+            <h1 class="title is-1 publication-title">See, Symbolize, Act</h1>
+            <p class="subtitle is-3">Grounding VLMs with Spatial Representations for Better Gameplay</p>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://x.com/nevashish" target="_blank">Ashish Baghel</a>,</span>
+              <span class="author-block"><a href="https://x.com/paraschopra" target="_blank">Paras Chopra</a></span>
+            </div>
+
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <span class="link-block">
+                  <a href="https://arxiv.org/abs/2603.11601" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="ai ai-arxiv"></i></span>
+                    <span>arXiv</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/Lossfunk/See-Symbolize-Act" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Abstract -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Vision-Language Models (VLMs) excel at describing visual scenes, yet struggle to translate perception into precise, grounded actions. We investigate whether providing VLMs with both the visual frame and the symbolic representation of the scene can improve their performance in interactive environments. We evaluate three state-of-the-art VLMs across Atari games, VizDoom, and AI2-THOR, comparing frame-only, frame with self-extracted symbols, frame with ground-truth symbols, and symbol-only pipelines. Our results indicate that all models benefit when the symbolic information is accurate. However, when VLMs extract symbols themselves, performance becomes dependent on model capability and scene complexity. Our findings reveal that symbolic grounding is beneficial in VLMs only when symbol extraction is reliable, and highlight perception quality as a central bottleneck for future VLM-based agents.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Key Findings -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">Key Findings</h2>
+          <div class="content">
+            <ul>
+              <li><strong>Ground-truth symbols help every model in every game.</strong> When object positions come from the game RAM (via OCAtari), all three VLMs improve across Pong, Breakout, Space Invaders, VizDoom, and AI2-THOR.</li>
+              <li><strong>Self-extracted symbols help Claude but hurt GPT-4o and Gemini.</strong> The difference traces directly to object detection quality. Claude's F1 is 0.715; GPT-4o's is 0.124. Inaccurate coordinates degrade decision-making.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Main Results -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">Main Results</h2>
+          <div class="content has-text-justified">
+            <p>Ground-truth symbols improve every model, but self-extracted symbols only help Claude. GPT-4o and Gemini degrade in complex scenes because their low detection accuracy (F1 of 0.124 and 0.189, respectively) introduces more noise than signal.</p>
+          </div>
+
+          <div class="has-text-centered" style="margin-bottom: 1.5rem;">
+            <img src="static/images/claude_performance.png" alt="Claude-4-Sonnet performance across games, normalized relative to F+S-GT score" class="result-figure">
+            <p class="figure-caption">Claude-4-Sonnet performance across games, normalized relative to F+S-GT score (see paper for absolute values).</p>
+          </div>
+
+          <h3 class="title is-5" style="margin-top: 2rem;">Detection Quality</h3>
+          <div class="content has-text-justified">
+            <p>The difference between models traces directly to how accurately they extract object positions from the frame.</p>
+          </div>
+
+          <div class="table-container">
+            <table class="table is-striped is-fullwidth">
+              <thead>
+                <tr><th>Model</th><th>F1 Score</th><th>IoU</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Claude-4-Sonnet</strong></td><td>0.715</td><td>0.533</td></tr>
+                <tr><td><strong>Gemini-2.5-Pro</strong></td><td>0.189</td><td>0.202</td></tr>
+                <tr><td><strong>GPT-4o</strong></td><td>0.124</td><td>0.128</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Conclusion -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-full">
+          <h2 class="title is-3">Conclusion</h2>
+          <div class="content has-text-justified">
+            <p>Symbolic grounding improves VLM gameplay, but only when the model can extract symbols accurately. When detection quality is low, self-extracted coordinates introduce noise that hurts performance more than having no symbols at all.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Read More -->
+  <section class="section has-text-centered">
+    <div class="container is-max-desktop">
+      <a href="https://arxiv.org/abs/2603.11601" target="_blank" class="button is-medium is-rounded is-dark">
+        <span class="icon"><i class="ai ai-arxiv"></i></span>
+        <span>Read the full paper</span>
+      </a>
+    </div>
+  </section>
+
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@misc{baghel2026seesymbolizeactgrounding,
+      title={See, Symbolize, Act: Grounding VLMs with Spatial Representations for Better Gameplay},
+      author={Ashish Baghel and Paras Chopra},
+      year={2026},
+      eprint={2603.11601},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2603.11601},
+}</code></pre>
+    </div>
+  </section>
+
+
+  <!-- Contact -->
+  <section style="padding: 1.5rem 0;" id="Contact">
+    <div class="container is-max-desktop has-text-centered">
+      <h2 class="title is-4" style="margin-bottom: 0.5rem;">Contact</h2>
+      <p>
+        <a href="mailto:ashish.baghel@lossfunk.com">ashish.baghel@lossfunk.com</a>
+        &nbsp;&middot;&nbsp;
+        <a href="mailto:paras@lossfunk.com">paras@lossfunk.com</a>
+      </p>
+    </div>
+  </section>
+
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content has-text-centered">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>.
+              Licensed under <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script>
+  function copyBibTeX() {
+    var code = document.getElementById('bibtex-code').innerText;
+    navigator.clipboard.writeText(code).then(function() {
+      var btn = document.querySelector('.copy-bibtex-btn .copy-text');
+      btn.textContent = 'Copied!';
+      setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+    });
+  }
+  </script>
+
+</body>
+</html>
